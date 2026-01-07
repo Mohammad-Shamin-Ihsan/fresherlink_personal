@@ -18,9 +18,13 @@ API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Token expired or invalid, logout user
+      // Token expired or invalid, clear localStorage
       localStorage.removeItem('token');
-      window.location.href = '/';
+      localStorage.removeItem('role');
+      localStorage.removeItem('user');
+      localStorage.removeItem('userId');
+      // We don't force a redirect here to avoid breaking React state flow
+      // The individual pages or AuthContext will catch this.
     }
     return Promise.reject(error);
   }

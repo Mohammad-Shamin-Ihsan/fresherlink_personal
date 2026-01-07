@@ -29,18 +29,18 @@ export default function RecommendedView() {
 
     return (
         <div className={styles.section}>
-            <h2 className={styles.viewTitle}>Recommended For You</h2>
-            <p className={styles.viewSubtitle}>Jobs matching your profile skills 🎯</p>
-            
+            <h2 style={{ fontSize: '1.875rem', fontWeight: '800', color: '#111827', marginBottom: '8px' }}>Recommended For You</h2>
+            <p style={{ color: '#6b7280', fontSize: '1.1rem', marginBottom: '32px' }}>Jobs matching your profile skills 🎯</p>
+
             {jobs.length === 0 ? (
-                <div className={styles.emptyMessage}>
-                    <p>No matches found yet.</p>
-                    <button onClick={() => navigate('../profile')} className={styles.linkBtn}>
-                        Update your skills to get better matches
+                <div className="saas-card" style={{ textAlign: 'center', padding: '48px' }}>
+                    <p style={{ color: '#6b7280', fontSize: '1.1rem', marginBottom: '20px' }}>No matches found yet.</p>
+                    <button onClick={() => navigate('../profile')} className="saas-button-primary">
+                        Update your profile to get better matches
                     </button>
                 </div>
             ) : (
-                <div className={styles.grid}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px' }}>
                     {jobs.map((job) => (
                         <JobCard
                             key={job._id}

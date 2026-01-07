@@ -9,7 +9,7 @@ export const getDashboardStats = async (req, res) => {
     try {
         const studentCount = await User.countDocuments({ role: 'student' });
         const companyCount = await User.countDocuments({ role: 'company' });
-        const jobCount = await Job.countDocuments({ isActive: true });
+        const jobCount = await Job.countDocuments(); // Count all jobs for admin
         const applicationCount = await Application.countDocuments();
 
         const recentRegistrations = await User.find()
@@ -146,28 +146,28 @@ export const getAllPosts = async (req, res) => {
             const postObj = post.toObject();
             // Set name based on role
             if (post.author.role === 'company') {
-                postObj.author.name = profile?.companyName || post.author.email;
+                postObj.author.name = profile?.companyName || post.author.email || 'Deleted Company';
             } else {
-                postObj.author.name = profile?.name || post.author.email;
+                postObj.author.name = profile?.name || post.author.email || 'Deleted User';
             }
             postObj.author.photo = profile?.photo;
-            
+
             // Also populate comment user names
             postObj.comments = await Promise.all(postObj.comments.map(async (comment) => {
                 const commentProfile = await Profile.findOne({ userId: comment.userId._id });
                 const commentUser = comment.userId;
-                if (commentUser.role === 'company') {
-                    commentUser.name = commentProfile?.companyName || commentUser.email;
+                if (commentUser && commentUser.role === 'company') {
+                    commentUser.name = commentProfile?.companyName || commentUser.email || 'Deleted Company';
                 } else {
-                    commentUser.name = commentProfile?.name || commentUser.email;
+                    commentUser.name = commentProfile?.name || commentUser?.email || 'Deleted User';
                 }
-                commentUser.photo = commentProfile?.photo;
+                if (commentUser) commentUser.photo = commentProfile?.photo;
                 return {
                     ...comment,
-                    userId: commentUser
+                    userId: commentUser || { name: 'Deleted User', _id: comment.userId }
                 };
             }));
-            
+
             return postObj;
         }));
 
@@ -227,9 +227,13 @@ export const adminGetAllJobs = async (req, res) => {
 
         // For each job, populate the company's profile to get company name
         const jobsWithCompanyNames = await Promise.all(jobs.map(async (job) => {
-            const profile = await Profile.findOne({ userId: job.companyId._id });
+            const profile = job.companyId ? await Profile.findOne({ userId: job.companyId._id }) : null;
             const jobObj = job.toObject();
-            jobObj.companyId.name = profile?.companyName || job.companyId.email;
+            if (jobObj.companyId) {
+                jobObj.companyId.name = profile?.companyName || job.companyId.email || 'Unknown Company';
+            } else {
+                jobObj.companyId = { name: 'Deleted Company', _id: null };
+            }
             return jobObj;
         }));
 
