@@ -273,3 +273,57 @@ export const deletePost = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+
+export const reportPost = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { reason } = req.body;
+
+        const post = await Post.findById(id);
+        if (!post) return res.status(404).json({ message: 'Post not found' });
+
+        // Check if user already reported this post
+        const existingReport = await (await import('../models/Report.js')).Report.findOne({
+            postId: id,
+            reportedBy: req.user.id
+        });
+        if (existingReport) {
+            return res.status(400).json({ message: 'You have already reported this post' });
+        }
+
+        // Create report
+        const report = new (await import('../models/Report.js')).Report({
+            postId: id,
+            reportedBy: req.user.id,
+            reason: reason || ''
+        });
+        await report.save();
+
+        // Create notification for admin
+        try {
+            const { Notification } = await import('../models/Notification.js');
+            const { Profile } = await import('../models/profile.js');
+            const reporterProfile = await Profile.findOne({ userId: req.user.id });
+            const reporterName = reporterProfile ? (reporterProfile.name || reporterProfile.companyName) : 'Someone';
+
+            // Find admin user
+            const { User } = await import('../models/user.js');
+            const admin = await User.findOne({ role: 'admin' });
+            if (admin) {
+                await Notification.create({
+                    recipient: admin._id,
+                    sender: req.user.id,
+                    message: `${reporterName} reported a post`,
+                    type: 'report',
+                    relatedPost: post._id
+                });
+            }
+        } catch (err) {
+            console.error('Failed to create report notification', err.message);
+        }
+
+        res.status(201).json({ message: 'Post reported successfully' });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};

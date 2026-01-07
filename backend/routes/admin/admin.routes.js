@@ -1,14 +1,15 @@
 import express from 'express';
-const router = express.Router();
 import * as adminController from '../../controllers/admin.controller.js';
 import { getDashboardStats } from '../../controllers/admin.controller.js';
 import { auth, checkRole } from '../../middlewares/auth.js';
+const router = express.Router();
 
 router.get('/stats', auth, checkRole('admin'), getDashboardStats);
 router.get('/users', auth, checkRole('admin'), adminController.getAllUsers);
 router.patch('/users/:id/status', auth, checkRole('admin'), adminController.updateUserStatus);
 router.delete('/users/:id', auth, checkRole('admin'), adminController.deleteUser);
 router.get('/posts', auth, checkRole('admin'), adminController.getAllPosts);
+router.get('/reports', auth, checkRole('admin'), adminController.getAllReports);
 router.delete('/posts/:id', auth, checkRole('admin'), adminController.adminDeletePost);
 router.delete('/posts/:postId/comments/:commentId', auth, checkRole('admin'), adminController.adminDeleteComment);
 
