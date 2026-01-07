@@ -1,5 +1,6 @@
 import { Post } from '../models/Post.js';
 import { Profile } from '../models/profile.js';
+import { User } from '../models/user.js';
 
 // Helper to attach profile name/companyName to author field
 const attachAuthorName = async (posts) => {
@@ -13,9 +14,42 @@ const attachAuthorName = async (posts) => {
             if (profile) {
                 postObj.author = postObj.author || {};
                 postObj.author.name = profile.name || profile.companyName || postObj.author.name;
+                postObj.author.photo = profile.photo || postObj.author.photo;
             }
         } catch (err) {
             // ignore
+        }
+        return postObj;
+    }));
+};
+
+// Helper to attach profile info to comment userIds
+const attachCommentUserInfo = async (posts) => {
+    const arr = Array.isArray(posts) ? posts : [posts];
+
+    return Promise.all(arr.map(async (p) => {
+        const postObj = p.toObject ? p.toObject() : p;
+        if (postObj.comments && postObj.comments.length > 0) {
+            // Get unique userIds from comments
+            const userIds = [...new Set(postObj.comments.map(c => c.userId?._id || c.userId).filter(id => id))];
+            if (userIds.length > 0) {
+                const profiles = await Profile.find({ userId: { $in: userIds } });
+                const profileMap = profiles.reduce((map, profile) => {
+                    map[profile.userId.toString()] = profile;
+                    return map;
+                }, {});
+
+                postObj.comments = postObj.comments.map(comment => {
+                    const userId = comment.userId?._id || comment.userId;
+                    const profile = profileMap[userId.toString()];
+                    if (profile) {
+                        comment.userId = comment.userId || {};
+                        comment.userId.name = profile.name || profile.companyName || comment.userId.name;
+                        comment.userId.photo = profile.photo || comment.userId.photo;
+                    }
+                    return comment;
+                });
+            }
         }
         return postObj;
     }));
@@ -61,10 +95,11 @@ export const getMyPosts = async (req, res) => {
             .populate('author', 'email role')
             .populate('comments.userId', 'email role');
 
-        // Attach names to authors
+        // Attach names to authors and comment users
         const postsWithNames = await attachAuthorName(posts);
+        const postsWithCommentInfo = await attachCommentUserInfo(postsWithNames);
 
-        res.json(postsWithNames);
+        res.json(postsWithCommentInfo);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -72,16 +107,22 @@ export const getMyPosts = async (req, res) => {
 
 export const getFeed = async (req, res) => {
     try {
-        // Feed = All posts
-        const posts = await Post.find({})
+        // Get the current user with following list
+        const user = await User.findById(req.user.id).select('following');
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        // Feed = Posts from followed users + own posts
+        const followingIds = [...user.following, req.user.id];
+        const posts = await Post.find({ author: { $in: followingIds } })
             .sort({ createdAt: -1 })
             .populate('author', 'email role')
             .populate('comments.userId', 'email role');
 
-        // Attach names to authors
+        // Attach names to authors and comment users
         const postsWithNames = await attachAuthorName(posts);
+        const postsWithCommentInfo = await attachCommentUserInfo(postsWithNames);
 
-        res.json(postsWithNames);
+        res.json(postsWithCommentInfo);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

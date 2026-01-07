@@ -1,10 +1,6 @@
-<<<<<<< HEAD
 import { useEffect, useState } from 'react';
-=======
-import { useState, useEffect } from 'react';
-import { useCard } from '../../App';
->>>>>>> cd1c622874d55a08cf620353f3c9825e77e7a3c5
 import { useSearchParams } from 'react-router-dom';
+import { useCard } from '../../App';
 import CompanySidebar from '../../components/CompanySidebar';
 import { createJob, deleteJob, getCompanyJobs, getJobApplicants, getProfile, updateApplicationStatus, updateJob, updateProfile } from '../../services/api';
 import CompanyProfile from './Company Profile';
