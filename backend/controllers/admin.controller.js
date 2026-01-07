@@ -1,9 +1,9 @@
-import { User } from '../models/user.js';
-import { Job } from '../models/Job.js';
 import { Application } from '../models/Application.js';
-import { Post } from '../models/Post.js';
+import { Job } from '../models/Job.js';
 import { Notification } from '../models/Notification.js';
+import { Post } from '../models/Post.js';
 import { Profile } from '../models/Profile.js';
+import { User } from '../models/user.js';
 
 export const getDashboardStats = async (req, res) => {
     try {
@@ -85,6 +85,13 @@ export const adminDeletePost = async (req, res) => {
         const { id } = req.params;
         const post = await Post.findByIdAndDelete(id);
         if (!post) return res.status(404).json({ message: 'Post not found' });
+
+        // Mark all reports for this post as resolved
+        await (await import('../models/Report.js')).Report.updateMany(
+            { postId: id },
+            { isResolved: true }
+        );
+
         res.json({ message: 'Post deleted by admin successfully', id });
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -165,6 +172,48 @@ export const getAllPosts = async (req, res) => {
         }));
 
         res.json(postsWithNames);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+export const getAllReports = async (req, res) => {
+    try {
+        const reports = await (await import('../models/Report.js')).Report.find({ isResolved: false })
+            .sort({ createdAt: -1 })
+            .populate('postId')
+            .populate('reportedBy', 'email role');
+
+        // Populate post author and reporter names
+        const reportsWithDetails = await Promise.all(reports.map(async (report) => {
+            const reportObj = report.toObject();
+
+            // Populate post author name
+            if (reportObj.postId) {
+                const authorProfile = await Profile.findOne({ userId: reportObj.postId.author });
+                if (authorProfile) {
+                    reportObj.postId.author = {
+                        ...reportObj.postId.author,
+                        name: reportObj.postId.author.role === 'company' ? authorProfile.companyName : authorProfile.name,
+                        photo: authorProfile.photo
+                    };
+                }
+            }
+
+            // Populate reporter name
+            const reporterProfile = await Profile.findOne({ userId: reportObj.reportedBy._id });
+            if (reporterProfile) {
+                reportObj.reportedBy = {
+                    ...reportObj.reportedBy,
+                    name: reportObj.reportedBy.role === 'company' ? reporterProfile.companyName : reporterProfile.name,
+                    photo: reporterProfile.photo
+                };
+            }
+
+            return reportObj;
+        }));
+
+        res.json(reportsWithDetails);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

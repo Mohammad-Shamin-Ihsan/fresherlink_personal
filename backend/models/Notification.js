@@ -16,7 +16,7 @@ const notificationSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ['application_received', 'application_status_update', 'application_status', 'announcement', 'follow', 'post_like', 'post_comment'],
+        enum: ['application_received', 'application_status_update', 'application_status', 'announcement', 'follow', 'post_like', 'post_comment', 'report'],
         required: true
     },
     relatedApplication: {
