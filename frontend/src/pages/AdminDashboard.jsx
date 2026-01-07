@@ -18,6 +18,22 @@ import {
 
 function AdminDashboard() {
   const showCard = useCard();
+  // Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalConfig, setModalConfig] = useState({
+    title: "",
+    message: "",
+    onConfirm: () => {},
+    isDangerous: false,
+  });
+
+  // Inline Delete State for Reports
+  const [activeReportDeleteId, setActiveReportDeleteId] = useState(null);
+
+  const openConfirmation = ({ title, message, onConfirm, isDangerous = false }) => {
+    setModalConfig({ title, message, onConfirm, isDangerous });
+    setIsModalOpen(true);
+  };
   const [activeTab, setActiveTab] = useState("dashboard");
   const [stats, setStats] = useState({
     students: 0,
@@ -617,9 +633,9 @@ function AdminDashboard() {
                             "{report.postId.caption}"
                           </div>
                         )}
-                        <div style={{ display: "flex", gap: "10px" }}>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                           <button
-                            onClick={() => handleDeletePost(report.postId._id)}
+                            onClick={() => setActiveReportDeleteId(activeReportDeleteId === report._id ? null : report._id)}
                             style={{
                               backgroundColor: "#ef4444",
                               color: "white",
@@ -627,10 +643,64 @@ function AdminDashboard() {
                               padding: "8px 16px",
                               borderRadius: "6px",
                               cursor: "pointer",
+                              alignSelf: "flex-start"
                             }}
                           >
                             Delete Post
                           </button>
+                          
+                          {activeReportDeleteId === report._id && (
+                            <div style={{
+                              padding: "16px",
+                              backgroundColor: "#fef2f2",
+                              border: "1px solid #fee2e2",
+                              borderRadius: "8px",
+                              marginTop: "8px"
+                            }}>
+                              <p style={{ margin: "0 0 12px 0", color: "#991b1b", fontWeight: "500", fontSize: "0.9rem" }}>
+                                Are you sure you want to delete this reported post?
+                              </p>
+                              <div style={{ display: "flex", gap: "8px" }}>
+                                <button
+                                  onClick={() => setActiveReportDeleteId(null)}
+                                  style={{
+                                    padding: "6px 12px",
+                                    borderRadius: "6px",
+                                    border: "1px solid #d1d5db",
+                                    backgroundColor: "white",
+                                    color: "#374151",
+                                    cursor: "pointer",
+                                    fontSize: "0.85rem"
+                                  }}
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  onClick={async () => {
+                                    try {
+                                      await adminDeletePost(report.postId._id);
+                                      handlePostDeleted(report.postId._id);
+                                      showCard("Post deleted successfully", "success");
+                                      setActiveReportDeleteId(null);
+                                    } catch (err) {
+                                      showCard("Failed to delete post", "error");
+                                    }
+                                  }}
+                                  style={{
+                                    padding: "6px 12px",
+                                    borderRadius: "6px",
+                                    border: "none",
+                                    backgroundColor: "#ef4444",
+                                    color: "white",
+                                    cursor: "pointer",
+                                    fontSize: "0.85rem"
+                                  }}
+                                >
+                                  Yes, Delete
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}
