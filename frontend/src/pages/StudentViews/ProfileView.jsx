@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useCard } from '../../App';
 import { getProfile, updateProfile } from '../../services/api';
 import styles from './StudentView.module.css';
-//import dop from '../../assets/none_dp.png'  
+import '../../styles/SaaSCard.css';
 
 export default function ProfileView() {
     const showCard = useCard();
@@ -137,85 +137,111 @@ export default function ProfileView() {
     if (loading) return <div className={styles.loading}>Loading profile...</div>;
 
     return (
-        <div className={styles.section}>
+        <div className={styles.section} style={{ padding: '0 20px' }}>
             {profile && !isEditing ? (
                 /* DISPLAY MODE */
-                <div className={styles.profileCard}>
-                    <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                        <div style={{ flex: '0 0 120px' }}>
+                <div className="saas-card" style={{ maxWidth: '900px', margin: '0 auto', background: 'var(--saas-card-bg)' }}>
+                    <div style={{ display: 'flex', gap: '2rem', alignItems: 'center', marginBottom: '32px' }}>
+                        <div style={{ flex: '0 0 140px' }}>
                             {profile.photo ? (
                                 <img
                                     src={`http://localhost:5000/${(profile.photo && profile.photo.startsWith('uploads/')) ? profile.photo : `uploads/profile_pictures/${profile.photo}`}`}
-                                    className={styles.avatar}
+                                    style={{ width: '140px', height: '140px', borderRadius: '50%', objectFit: 'cover', border: '4px solid #fff', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
                                     alt="Profile"
                                 />
                             ) : (
-                                <div className={styles.avatarPlaceholder}>{(profile.name || 'U').charAt(0)}</div>
+                                <div style={{ width: '140px', height: '140px', borderRadius: '50%', backgroundColor: '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3rem', fontWeight: '800', color: '#9ca3af', border: '4px solid #fff', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}>{(profile.name || 'U').charAt(0)}</div>
                             )}
                         </div>
 
                         <div style={{ flex: 1 }}>
-                            <h2 style={{ margin: 0 }}>{profile.name}</h2>
-                            <p style={{ margin: '6px 0', color: '#374151' }}>{profile.headline || ''}</p>
-                            <p style={{ margin: '4px 0' }}><strong>Phone:</strong> {profile.phoneNumber || 'Not provided'}</p>
-                            <p style={{ margin: '4px 0' }}><strong>Current:</strong> {profile.currentLocation || 'Not provided'}</p>
-                            <p style={{ margin: '4px 0' }}><strong>Permanent:</strong> {profile.permanentLocation || 'Not provided'}</p>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <div>
+                                    <h1 style={{ margin: 0, fontSize: '2rem', fontWeight: '800', color: '#111827' }}>{profile.name}</h1>
+                                    <p style={{ margin: '8px 0', color: '#4b5563', fontSize: '1.1rem', fontWeight: '500' }}>{profile.headline || 'No headline set'}</p>
+                                </div>
+                                <button onClick={() => setIsEditing(true)} className="saas-button-secondary">Edit Profile</button>
+                            </div>
 
-                            <div style={{ marginTop: '12px' }}>
-                                <button onClick={() => setIsEditing(true)} className={styles.editBtn}>Edit Profile</button>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginTop: '16px' }}>
+                                <div style={{ fontSize: '0.9rem', color: '#6b7280' }}><strong>📍 Current:</strong> {profile.currentLocation || 'Not provided'}</div>
+                                <div style={{ fontSize: '0.9rem', color: '#6b7280' }}><strong>🏠 Permanent:</strong> {profile.permanentLocation || 'Not provided'}</div>
+                                <div style={{ fontSize: '0.9rem', color: '#6b7280' }}><strong>📞 Phone:</strong> {profile.phoneNumber || 'Not provided'}</div>
                             </div>
                         </div>
                     </div>
 
-                    <hr style={{ margin: '16px 0' }} />
-
-                    <div>
-                        <h3 className={styles.sectionTitle}>Education</h3>
-                        <p><strong>Institution:</strong> {profile.education?.institution || 'Not provided'}</p>
-                        <p><strong>Degree:</strong> {profile.education?.degree || 'Not provided'}</p>
-                        <p><strong>Major:</strong> {profile.education?.major || 'Not provided'}</p>
-                        <p><strong>Graduation Year:</strong> {profile.education?.graduationYear || 'Not provided'}</p>
-                        <p><strong>CGPA:</strong> {profile.education?.cgpa || 'Not provided'}</p>
-                        <p><strong>Extra Curricular:</strong> {profile.education?.extraCurricular || 'None'}</p>
-                    </div>
-
-                    <div style={{ marginTop: '12px' }}>
-                        <h3 className={styles.sectionTitle}>Experience</h3>
-                        <p>{profile.experience || 'N/A'}</p>
-                    </div>
-
-                    <div style={{ marginTop: '12px' }}>
-                        <h3 className={styles.sectionTitle}>Social Links</h3>
-                        <p>{profile.socialLinks?.github ? (<a href={profile.socialLinks.github} target="_blank" rel="noopener noreferrer">GitHub</a>) : 'GitHub: Not provided'}{' '}|{' '}{profile.socialLinks?.linkedin ? (<a href={profile.socialLinks.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>) : 'LinkedIn: Not provided'}{' '}|{' '}{profile.socialLinks?.portfolio ? (<a href={profile.socialLinks.portfolio} target="_blank" rel="noopener noreferrer">Portfolio</a>) : 'Portfolio: Not provided'}</p>
-                    </div>
-
-                    <div style={{ marginTop: '12px' }}>
-                        <h3 className={styles.sectionTitle}>Skills</h3>
-                        <div className={styles.skillsRow}>
-                            {(profile.technicalSkills || []).map((s, i) => (
-                                <div key={i} className={styles.badgeTechnical}>{s}</div>
-                            ))}
-                        </div>
-                        <div style={{ marginTop: '8px' }}>
-                            <strong>Soft skills:</strong>
-                            {profile.softSkills && profile.softSkills.length > 0 ? (
-                                <ul className={styles.softSkillList}>
-                                    {profile.softSkills.map((s, i) => <li key={i}>{s}</li>)}
-                                </ul>
-                            ) : ' Not provided'}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '32px' }}>
+                        <div>
+                            <h3 style={{ fontSize: '1.2rem', fontWeight: '700', color: '#111827', borderBottom: '2px solid #f3f4f6', paddingBottom: '8px', marginBottom: '16px' }}>Education</h3>
+                            <div style={{ background: '#f9fafb', padding: '16px', borderRadius: '12px', border: '1px solid #f3f4f6' }}>
+                                <p style={{ margin: '0 0 8px 0' }}><strong>{profile.education?.institution || 'Not provided'}</strong></p>
+                                <p style={{ margin: '4px 0', fontSize: '0.9rem', color: '#4b5563' }}>{profile.education?.degree} in {profile.education?.major}</p>
+                                <p style={{ margin: '4px 0', fontSize: '0.85rem', color: '#6b7280' }}>Class of {profile.education?.graduationYear} • GPA: {profile.education?.cgpa}</p>
+                                {profile.education?.extraCurricular && (
+                                    <p style={{ margin: '8px 0 0 0', fontSize: '0.85rem', fontStyle: 'italic', color: '#6b7280' }}>"{profile.education.extraCurricular}"</p>
+                                )}
+                            </div>
                         </div>
 
-                        {profile.resume && (
-                            <p style={{ marginTop: '12px' }}>
-                                <strong>Resume:</strong>{' '}
-                                <a
-                                    href={`http://localhost:8080/${(profile.resume && profile.resume.startsWith('uploads/')) ? profile.resume : `uploads/resumes/${profile.resume}`}`}
-                                    target="_blank" rel="noopener noreferrer"
-                                >
-                                    View Resume
-                                </a>
-                            </p>
-                        )}
+                        <div>
+                            <h3 style={{ fontSize: '1.2rem', fontWeight: '700', color: '#111827', borderBottom: '2px solid #f3f4f6', paddingBottom: '8px', marginBottom: '16px' }}>Experience</h3>
+                            <div style={{ padding: '0 8px' }}>
+                                <p style={{ fontSize: '0.95rem', color: '#374151', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>{profile.experience || 'No experience details added yet.'}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={{ marginTop: '32px' }}>
+                        <h3 style={{ fontSize: '1.2rem', fontWeight: '700', color: '#111827', borderBottom: '2px solid #f3f4f6', paddingBottom: '8px', marginBottom: '16px' }}>Skills & Socials</h3>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '32px' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                                <div>
+                                    <h4 style={{ fontSize: '0.9rem', color: '#6b7280', margin: '0 0 12px 0', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Technical Expertise</h4>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                        {(profile.technicalSkills || []).length > 0 ? (
+                                            (profile.technicalSkills || []).map((s, i) => (
+                                                <span key={i} style={{ background: '#eff6ff', color: '#2563eb', padding: '4px 12px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', border: '1px solid #dbeafe' }}>{s}</span>
+                                            ))
+                                        ) : (
+                                            <span style={{ fontSize: '0.85rem', color: '#9ca3af', fontStyle: 'italic' }}>No technical skills listed</span>
+                                        )}
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 style={{ fontSize: '0.9rem', color: '#6b7280', margin: '0 0 12px 0', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Soft Skills</h4>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                        {(profile.softSkills || []).length > 0 ? (
+                                            (profile.softSkills || []).map((s, i) => (
+                                                <span key={i} style={{ background: '#f0fdf4', color: '#16a34a', padding: '4px 12px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', border: '1px solid #dcfce7' }}>{s}</span>
+                                            ))
+                                        ) : (
+                                            <span style={{ fontSize: '0.85rem', color: '#9ca3af', fontStyle: 'italic' }}>No soft skills listed</span>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 style={{ fontSize: '0.9rem', color: '#6b7280', margin: '0 0 12px 0', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Connect</h4>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                                    {profile.socialLinks?.github && <a href={profile.socialLinks.github} target="_blank" rel="noopener noreferrer" className="saas-button-secondary" style={{ padding: '8px 16px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}><span>GitHub</span></a>}
+                                    {profile.socialLinks?.linkedin && <a href={profile.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="saas-button-secondary" style={{ padding: '8px 16px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}><span>LinkedIn</span></a>}
+                                    {profile.socialLinks?.portfolio && <a href={profile.socialLinks.portfolio} target="_blank" rel="noopener noreferrer" className="saas-button-secondary" style={{ padding: '8px 16px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}><span>Portfolio</span></a>}
+                                </div>
+                                {profile.resume && (
+                                    <div style={{ marginTop: '24px' }}>
+                                        <a
+                                            href={`http://localhost:5000/${(profile.resume && profile.resume.startsWith('uploads/')) ? profile.resume : `uploads/resumes/${profile.resume}`}`}
+                                            target="_blank" rel="noopener noreferrer"
+                                            className="saas-button-primary"
+                                            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 24px', fontSize: '0.9rem', textDecoration: 'none' }}
+                                        >
+                                            📄 Download Resume
+                                        </a>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
             ) : (

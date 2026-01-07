@@ -1,0 +1,219 @@
+.companyProfileForm {
+  position: relative;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow:
+    0 2px 8px 0 rgba(60,72,88,0.10),
+    0 8px 32px 0 rgba(60,72,88,0.12),
+    0 1.5px 6px 0 rgba(60,72,88,0.06);
+  padding: 2.5rem 2rem 2rem 2rem;
+  margin-bottom: 2rem;
+  border: none;
+  min-width: 320px;
+  max-width: 600px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  transition: box-shadow 0.18s cubic-bezier(.4,0,.2,1), transform 0.18s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+}
+
+.companyProfileForm::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 100%;
+  height: 32px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.0) 80%);
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  z-index: 1;
+  pointer-events: none;
+}
+.companyProfileForm:hover, .companyProfileForm:focus-within {
+  box-shadow:
+    0 4px 24px 0 rgba(60,72,88,0.16),
+    0 12px 36px 0 rgba(79, 70, 229, 0.10);
+  transform: translateY(-2px) scale(1.012);
+}
+.companyProfileForm h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1.2rem;
+  color: #23272f;
+  letter-spacing: -0.5px;
+}
+.companyProfileForm label {
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 0.2rem;
+  display: block;
+}
+.companyProfileForm input,
+.companyProfileForm textarea {
+  padding: 0.8rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  background: #f9fafb;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  font-family: inherit;
+}
+.companyProfileForm input:focus,
+.companyProfileForm textarea:focus {
+  outline: none;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.10);
+}
+.companyProfileForm .companyProfileActions {
+  margin-top: 1.5rem;
+  display: flex;
+  gap: 1rem;
+}
+.companyProfileForm .saveBtn {
+  background-color: #4f46e5;
+  color: white;
+  padding: 0.8rem 2rem;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.08);
+  transition: background 0.18s, box-shadow 0.18s;
+}
+.companyProfileForm .saveBtn:hover, .companyProfileForm .saveBtn:focus {
+  background-color: #3b36b2;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.10);
+}
+.companyProfileForm .cancelBtn {
+  background: #fff;
+  color: #4f46e5;
+  border: 1px solid #4f46e5;
+  padding: 0.8rem 2rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+.companyProfileForm .cancelBtn:hover, .companyProfileForm .cancelBtn:focus {
+  background: #f3f4f6;
+  color: #23272f;
+}
+.companyProfileForm:hover {
+  box-shadow: 0 8px 32px 0 rgba(60,72,88,0.16), 0 3px 12px 0 rgba(60,72,88,0.10);
+  transform: translateY(-2px) scale(1.01);
+}
+.companyProfileForm input,
+.companyProfileForm textarea {
+  padding: 0.8rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  background: #f9fafb;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+.companyProfileForm input:focus,
+.companyProfileForm textarea:focus {
+  outline: none;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+.companyProfileForm label {
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 0.2rem;
+  display: block;
+}
+.companyProfileForm h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1.2rem;
+  color: #23272f;
+}
+.companyProfileForm .companyProfileActions {
+  margin-top: 1.5rem;
+  display: flex;
+  gap: 1rem;
+}
+.companyProfileForm .saveBtn {
+  background-color: #4f46e5;
+  color: white;
+  padding: 0.8rem 2rem;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(60,72,88,0.10);
+  transition: background 0.18s, transform 0.18s;
+}
+.companyProfileForm .saveBtn:hover {
+  background-color: #4338ca;
+  transform: translateY(-1px) scale(1.01);
+}
+.companyProfileForm .cancelBtn {
+  background: #fff;
+  color: #4f46e5;
+  border: 1px solid #4f46e5;
+  border-radius: 10px;
+  padding: 0.8rem 2rem;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.18s;
+}
+.companyProfileForm .cancelBtn:hover {
+  background: #f3f4f6;
+  transform: translateY(-1px) scale(1.01);
+}
+.companyProfileCard {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 4px 24px 0 rgba(60,72,88,0.10), 0 1.5px 6px 0 rgba(60,72,88,0.06);
+  padding: 2.5rem 2rem;
+  margin-bottom: 2rem;
+  transition: box-shadow 0.18s cubic-bezier(.4,0,.2,1), transform 0.18s cubic-bezier(.4,0,.2,1);
+  border: none;
+  min-width: 320px;
+  max-width: 600px;
+  width: 100%;
+}
+.companyProfileCard:hover {
+  box-shadow: 0 8px 32px 0 rgba(60,72,88,0.16), 0 3px 12px 0 rgba(60,72,88,0.10);
+  transform: translateY(-2px) scale(1.01);
+}
+.companyProfileTitle {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1.2rem;
+  color: #23272f;
+}
+.companyProfileLabel {
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 0.2rem;
+  display: block;
+}
+.companyProfileValue {
+  font-size: 1.1rem;
+  color: #23272f;
+  margin-bottom: 1.1rem;
+}
+.companyProfileLogo {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(60,72,88,0.10);
+}
+.companyProfileActions {
+  margin-top: 1.5rem;
+  display: flex;
+  gap: 1rem;
+}

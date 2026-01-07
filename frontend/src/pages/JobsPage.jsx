@@ -124,43 +124,83 @@ function JobsPage() {
   };
 
   return (
-    <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
-      {/* <Navbar /> */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-        <h1>All Jobs</h1>
+    <div style={{ padding: '40px 20px', maxWidth: '1200px', margin: '0 auto', fontFamily: "'Inter', sans-serif" }}>
+      <div style={{ marginBottom: '40px' }}>
+        <h1 style={{ fontSize: '2.5rem', fontWeight: '800', color: '#111827', margin: '0 0 8px 0' }}>Explore Opportunities</h1>
+        <p style={{ color: '#6b7280', fontSize: '1.1rem' }}>Find your next career move with our curated job listings.</p>
       </div>
 
       {/* Search & Filter */}
-      <form onSubmit={handleSearch} style={{ marginBottom: '20px' }}>
-        <input
-          type="text"
-          placeholder="Search jobs..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{ padding: '10px', width: '300px', marginRight: '10px' }}
-        />
-        <select value={type} onChange={(e) => setType(e.target.value)} style={{ padding: '10px' }}>
-          <option value="">All Types</option>
-          <option value="internship">Internship</option>
-          <option value="full-time">Full Time</option>
-        </select>
-        <button type="submit" style={{ padding: '10px', marginLeft: '10px' }}>Search</button>
-      </form>
+      <div className="saas-card" style={{ marginBottom: '40px', padding: '20px' }}>
+        <form onSubmit={handleSearch} style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ flex: 1, minWidth: '200px', position: 'relative' }}>
+            <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }}>🔍</span>
+            <input
+              type="text"
+              placeholder="Search by job title or keyword..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '12px 12px 12px 40px',
+                borderRadius: '12px',
+                border: '1px solid #e5e7eb',
+                fontSize: '0.95rem',
+                outline: 'none',
+                transition: 'border-color 0.2s',
+              }}
+              onFocus={(e) => e.target.style.borderColor = '#2563eb'}
+              onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+            />
+          </div>
+
+          <div style={{ minWidth: '160px' }}>
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '12px',
+                borderRadius: '12px',
+                border: '1px solid #e5e7eb',
+                fontSize: '0.95rem',
+                backgroundColor: 'white',
+                outline: 'none',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="">All Job Types</option>
+              <option value="internship">Internship</option>
+              <option value="full-time">Full Time</option>
+            </select>
+          </div>
+
+          <button type="submit" className="saas-button-primary" style={{ padding: '12px 24px' }}>
+            Search Jobs
+          </button>
+        </form>
+      </div>
 
       {/* Job List */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
-        {jobs.map((job) => (
-          <JobCard
-            key={job._id}
-            job={job}
-            onView={(id) => navigate(`/jobs/${id}`)}
-            onToggleFavorite={toggleFavorite}
-            onApply={handleApply}
-            isFavorite={!!favorites[job._id]}
-            isApplied={appliedJobIds.has(job._id)}
-          />
-        ))}
-      </div>
+      {jobs.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '60px 0' }}>
+          <p style={{ color: '#9ca3af', fontSize: '1.2rem' }}>No jobs found matching your criteria.</p>
+        </div>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px' }}>
+          {jobs.map((job) => (
+            <JobCard
+              key={job._id}
+              job={job}
+              onView={(id) => navigate(`/jobs/${id}`)}
+              onToggleFavorite={toggleFavorite}
+              onApply={handleApply}
+              isFavorite={!!favorites[job._id]}
+              isApplied={appliedJobIds.has(job._id)}
+            />
+          ))}
+        </div>
+      )}
       {/* Job Details Modal */}
       {selectedJob && (
         <div style={{

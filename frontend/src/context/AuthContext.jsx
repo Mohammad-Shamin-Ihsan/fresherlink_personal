@@ -4,9 +4,17 @@ import { getProfile } from '../services/api';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(null);
-  const [role, setRole] = useState(null);
-  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [role, setRole] = useState(localStorage.getItem('role'));
+  const [user, setUser] = useState(() => {
+    const storedUser = localStorage.getItem('user') || localStorage.getItem('userId');
+    if (!storedUser) return null;
+    try {
+      return JSON.parse(storedUser);
+    } catch (e) {
+      return storedUser;
+    }
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -30,12 +38,20 @@ export function AuthProvider({ children }) {
             }
           }
         } catch (error) {
-          // Token is invalid, clear localStorage
-          localStorage.removeItem('token');
-          localStorage.removeItem('role');
-          localStorage.removeItem('user');
-          localStorage.removeItem('userId');
-          console.log('Invalid token, cleared auth data');
+          // ONLY clear state if it's a 401 (Unauthorized). 
+          // 404 just means the profile hasn't been created yet (common for Admins).
+          if (error.response?.status === 401) {
+            setToken(null);
+            setRole(null);
+            setUser(null);
+            localStorage.removeItem('token');
+            localStorage.removeItem('role');
+            localStorage.removeItem('user');
+            localStorage.removeItem('userId');
+            console.log('Session expired, cleared auth data');
+          } else {
+            console.log('Profile fetch failed but session might still be valid:', error.response?.status);
+          }
         }
       }
       setLoading(false);
