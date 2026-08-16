@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useCard } from '../App';
 import { useNavigate } from 'react-router-dom';
-import { getProfile, deleteAccount, forgotPassword, resetPassword } from '../services/api';
+import { getProfile, deleteAccount } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function PrivacyPage() {
@@ -14,12 +14,6 @@ export default function PrivacyPage() {
 
     // Delete Account State
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-
-    // OTP Reset State
-    const [otpStep, setOtpStep] = useState(0); // 0: initial, 1: otp input
-    const [otp, setOtp] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [resetLoading, setResetLoading] = useState(false);
 
     useEffect(() => {
         const fetchUserData = async () => {
@@ -47,38 +41,6 @@ export default function PrivacyPage() {
         }
     };
 
-    const handleSendOTP = async () => {
-        const userEmail = profileData?.userId?.email;
-        if (!userEmail) return showCard('Email not found. Cannot send OTP.', 'error');
-        try {
-            setResetLoading(true);
-            await forgotPassword(userEmail);
-            setOtpStep(1);
-            showCard('OTP sent to your email!', 'info');
-        } catch (error) {
-            showCard(error.response?.data?.message || 'Error sending OTP', 'error');
-        } finally {
-            setResetLoading(false);
-        }
-    };
-
-    const handleResetPassword = async (e) => {
-        e.preventDefault();
-        const userEmail = profileData?.userId?.email;
-        try {
-            setResetLoading(true);
-            await resetPassword({ email: userEmail, otp, newPassword });
-            showCard('Password reset successfully!', 'info');
-            setOtpStep(0);
-            setOtp('');
-            setNewPassword('');
-        } catch (error) {
-            showCard(error.response?.data?.message || 'Error resetting password', 'error');
-        } finally {
-            setResetLoading(false);
-        }
-    };
-
     if (loading) return <div style={{ padding: '40px' }}>Loading...</div>;
 
     return (
@@ -97,64 +59,23 @@ export default function PrivacyPage() {
             <hr style={{ margin: '24px 0', borderColor: '#eee' }} />
             <h3 style={{ marginBottom: '16px', fontSize: '1.1rem' }}>Password Security</h3>
 
-            {otpStep === 0 ? (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
-                        <div style={{ padding: '8px 12px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontFamily: 'monospace', letterSpacing: '2px' }}>
-                            ********
-                        </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
+                    <div style={{ padding: '8px 12px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontFamily: 'monospace', letterSpacing: '2px' }}>
+                        ********
                     </div>
-                    <button
-                        onClick={handleSendOTP}
-                        disabled={resetLoading}
-                        style={{ padding: '8px 16px', cursor: 'pointer', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '4px' }}
-                    >
-                        {resetLoading ? 'Sending...' : 'Reset Password'}
-                    </button>
                 </div>
-            ) : (
-                <form onSubmit={handleResetPassword} style={{ backgroundColor: '#f9fafb', padding: '16px', borderRadius: '8px', border: '1px solid #e5e7eb' }}>
-                    <h4 style={{ marginTop: 0, marginBottom: '12px' }}>Reset Password</h4>
-                    <div style={{ marginBottom: '12px' }}>
-                        <label style={{ display: 'block', fontSize: '14px', marginBottom: '4px' }}>Enter OTP</label>
-                        <input
-                            type="text"
-                            required
-                            value={otp}
-                            onChange={(e) => setOtp(e.target.value)}
-                            placeholder="6-digit OTP"
-                            style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #d1d5db' }}
-                        />
-                    </div>
-                    <div style={{ marginBottom: '16px' }}>
-                        <label style={{ display: 'block', fontSize: '14px', marginBottom: '4px' }}>New Password</label>
-                        <input
-                            type="password"
-                            required
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            placeholder="Enter new password"
-                            style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #d1d5db' }}
-                        />
-                    </div>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                        <button
-                            type="submit"
-                            disabled={resetLoading}
-                            style={{ padding: '8px 16px', backgroundColor: '#10b981', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                        >
-                            {resetLoading ? 'Verifying...' : 'Confirm New Password'}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setOtpStep(0)}
-                            style={{ padding: '8px 16px', backgroundColor: '#fff', border: '1px solid #d1d5db', borderRadius: '4px', cursor: 'pointer' }}
-                        >
-                            Cancel
-                        </button>
-                    </div>
-                </form>
-            )}
+                <button
+                    disabled
+                    title="Password reset via email isn't set up yet"
+                    style={{ padding: '8px 16px', cursor: 'not-allowed', backgroundColor: '#9ca3af', color: 'white', border: 'none', borderRadius: '4px' }}
+                >
+                    Reset Password
+                </button>
+            </div>
+            <p style={{ fontSize: '13px', color: '#9ca3af', marginTop: '8px' }}>
+                Email-based password reset is not available yet.
+            </p>
 
             {/* DELETE ACCOUNT SECTION */}
             <hr style={{ margin: '24px 0', borderColor: '#eee' }} />

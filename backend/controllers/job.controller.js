@@ -1,6 +1,6 @@
-import { Job } from '../models/Job.js';
+import { Job } from '../models/job.js';
 import { Application } from '../models/Application.js';
-import { Profile } from '../models/Profile.js';
+import { Profile } from '../models/profile.js';
 
 export const listJobs = async (req, res) => {
   try {

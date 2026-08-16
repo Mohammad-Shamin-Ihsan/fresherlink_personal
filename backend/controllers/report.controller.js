@@ -1,5 +1,5 @@
 import { Report } from '../models/Report.js';
-import { User } from '../models/User.js';
+import { User } from '../models/user.js';
 import { Notification } from '../models/Notification.js';
 
 export const reportContent = async (req, res) => {
@@ -66,7 +66,7 @@ export const getReports = async (req, res) => {
                 if (report.targetType === 'post') {
                     const post = await import('../models/Post.js').then(m => m.Post.findById(report.targetId).populate('author', 'email'));
                     if (post) {
-                        const { Profile } = await import('../models/Profile.js');
+                        const { Profile } = await import('../models/profile.js');
                         const profile = await Profile.findOne({ userId: post.author._id });
                         const authorName = post.author.role === 'company' ? (profile?.companyName || post.author.email) : (profile?.name || post.author.email);
                         reportObj.targetContent = {
@@ -78,7 +78,7 @@ export const getReports = async (req, res) => {
                     const postWithComment = await import('../models/Post.js').then(m => m.Post.findOne({ 'comments._id': report.targetId }).populate('comments.userId', 'email role'));
                     if (postWithComment) {
                         const comment = postWithComment.comments.id(report.targetId);
-                        const { Profile } = await import('../models/Profile.js');
+                        const { Profile } = await import('../models/profile.js');
                         const commentUserProfile = await Profile.findOne({ userId: comment.userId._id });
                         const commentUserName = comment.userId.role === 'company' ? (commentUserProfile?.companyName || comment.userId.email) : (commentUserProfile?.name || comment.userId.email);
 

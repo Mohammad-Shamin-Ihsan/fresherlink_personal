@@ -35,8 +35,6 @@ export const loginUser = (data) => API.post('/login', data);
 export const signupStudent = (data) => API.post('/signup/student', data);
 export const signupCompany = (data) => API.post('/signup/company', data);
 export const deleteAccount = () => API.delete('/delete-account');
-export const forgotPassword = (email) => API.post('/forgot-password', { email });
-export const resetPassword = (data) => API.post('/reset-password', data);
 
 // ========== PROFILE ==========
 export const getProfile = () => API.get('/profile');
@@ -58,8 +56,8 @@ export const getFavorites = () => API.get('/favorites');
 export const checkFavorite = (jobId) => API.get(`/favorites/check/${jobId}`);
 
 // ========== APPLICATIONS ==========
-export const applyToJob = (jobId, data) => API.post(`/applications/${jobId}/apply`, data);
-export const getMyApplications = () => API.get('/applications/my-applications');
+export const applyToJob = (jobId, data = {}) => API.post('/apply', { jobId, ...data });
+export const getMyApplications = () => API.get('/applications');
 export const updateApplicationStatus = (applicationId, status) => API.put(`/applications/${applicationId}/status`, { status });
 export const getJobApplicants = (jobId) => API.get(`/jobs/${jobId}/applicants`);
 
@@ -69,7 +67,7 @@ export const addComment = (jobId, text) => API.post(`/jobs/${jobId}/comments`, {
 export const deleteComment = (commentId) => API.delete(`/comments/${commentId}`);
 
 // ========== RECOMMENDATIONS ==========
-export const getRecommendedJobs = () => API.get('/jobs/recommendations');
+export const getRecommendedJobs = () => API.get('/jobs/recommended');
 
 // ========== NOTIFICATIONS ==========
 export const getNotifications = () => API.get('/notifications');

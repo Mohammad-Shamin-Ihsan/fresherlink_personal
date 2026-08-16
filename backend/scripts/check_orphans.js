@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
-import { User } from '../models/User.js';
+import { User } from '../models/user.js';
 import { Post } from '../models/Post.js';
-import { Profile } from '../models/Profile.js';
-import { Job } from '../models/Job.js';
+import { Profile } from '../models/profile.js';
+import { Job } from '../models/job.js';
 
 const connectDB = async () => {
     try {

@@ -1,6 +1,6 @@
 import express from 'express';
 import { auth, checkRole } from '../../middlewares/auth.js';
-import { addComment, getJobComments, deleteComment } from '../../controllers/comment.controller.js';
+import { deleteComment } from '../../controllers/comment.controller.js';
 
 const router = express.Router();
 

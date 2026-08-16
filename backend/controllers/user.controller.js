@@ -1,5 +1,5 @@
-import { User } from '../models/User.js';
-import { Profile } from '../models/Profile.js';
+import { User } from '../models/user.js';
+import { Profile } from '../models/profile.js';
 
 export const getAllUsers = async (req, res) => {
     try {
@@ -62,7 +62,7 @@ export const followUser = async (req, res) => {
         // Create notification for target user
         try {
             const { Notification } = await import('../models/Notification.js');
-            const { Profile } = await import('../models/Profile.js');
+            const { Profile } = await import('../models/profile.js');
             const followerProfile = await Profile.findOne({ userId: myId });
             const followerName = followerProfile ? (followerProfile.name || followerProfile.companyName) : 'Someone';
 

@@ -1,9 +1,9 @@
 import { Application } from '../models/Application.js';
-import { Job } from '../models/Job.js';
+import { Job } from '../models/job.js';
 import { Notification } from '../models/Notification.js';
 import { Post } from '../models/Post.js';
-import { Profile } from '../models/Profile.js';
-import { User } from '../models/User.js';
+import { Profile } from '../models/profile.js';
+import { User } from '../models/user.js';
 
 export const getDashboardStats = async (req, res) => {
     try {
@@ -134,7 +134,7 @@ export const adminDeleteComment = async (req, res) => {
 
         // Attach names to comments
         const commentsWithNames = await Promise.all(updatedPost.comments.map(async (comment) => {
-            const { Profile } = await import('../models/Profile.js');
+            const { Profile } = await import('../models/profile.js');
             const profile = await Profile.findOne({ userId: comment.userId._id });
             const name = comment.userId.role === 'company' ? (profile?.companyName || comment.userId.email) : (profile?.name || comment.userId.email);
             const photo = profile?.photo || null;

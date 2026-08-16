@@ -3,7 +3,7 @@ import { Notification } from '../models/Notification.js';
 // Helper to attach profile name to sender
 const attachSenderName = async (notifications) => {
     const arr = Array.isArray(notifications) ? notifications : [notifications];
-    const { Profile } = await import('../models/Profile.js');
+    const { Profile } = await import('../models/profile.js');
 
     return Promise.all(arr.map(async (n) => {
         const notifObj = n.toObject ? n.toObject() : n;

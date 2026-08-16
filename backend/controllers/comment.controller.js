@@ -1,5 +1,5 @@
 import { Comment } from '../models/Comment.js';
-import { Job } from '../models/Job.js';
+import { Job } from '../models/job.js';
 
 export const addComment = async (req, res) => {
   try {
@@ -26,7 +26,7 @@ export const addComment = async (req, res) => {
     
     // Populate user info for response
     await comment.populate('userId', 'email role');
-    const { Profile } = await import('../models/Profile.js');
+    const { Profile } = await import('../models/profile.js');
     const profile = await Profile.findOne({ userId: comment.userId._id });
     const name = comment.userId.role === 'company' ? (profile?.companyName || comment.userId.email) : (profile?.name || comment.userId.email);
     const photo = profile?.photo || null;
@@ -62,7 +62,7 @@ export const getJobComments = async (req, res) => {
       .sort({ createdAt: -1 });
 
     // Populate profile information for each comment
-    const { Profile } = await import('../models/Profile.js');
+    const { Profile } = await import('../models/profile.js');
     const commentsWithProfiles = await Promise.all(
       comments.map(async (comment) => {
         const profile = await Profile.findOne({ userId: comment.userId._id });

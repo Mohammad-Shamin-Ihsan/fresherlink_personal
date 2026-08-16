@@ -81,7 +81,7 @@ function JobDetailsPage() {
     }
 
     try {
-      await applyToJob({ jobId: id });
+      await applyToJob(id);
       alert('Application submitted successfully!');
     } catch (error) {
       alert(error.response?.data?.message || 'Error applying');

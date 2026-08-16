@@ -1,6 +1,6 @@
 import { Post } from '../models/Post.js';
-import { Profile } from '../models/Profile.js';
-import { User } from '../models/User.js';
+import { Profile } from '../models/profile.js';
+import { User } from '../models/user.js';
 
 // Helper to attach profile name/companyName to author field
 const attachAuthorName = async (posts) => {

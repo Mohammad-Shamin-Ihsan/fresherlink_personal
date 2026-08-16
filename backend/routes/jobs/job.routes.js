@@ -1,6 +1,6 @@
 import express from 'express';
 import { auth, checkRole } from '../../middlewares/auth.js';
-import { 
+import {
   listJobs,
   getJobById,
   createJob,
@@ -10,6 +10,7 @@ import {
   getJobApplicants,
   getRecommendedJobs
 } from '../../controllers/job.controller.js';
+import { getJobComments, addComment } from '../../controllers/comment.controller.js';
 
 const router = express.Router();
 
@@ -21,5 +22,7 @@ router.delete('/jobs/:id', auth, checkRole('company'), deleteJob);
 router.get('/company/jobs', auth, checkRole('company'), getCompanyJobs);
 router.get('/jobs/:jobId/applicants', auth, checkRole('company'), getJobApplicants);
 router.get('/jobs/recommended', auth, checkRole('student'), getRecommendedJobs);
+router.get('/jobs/:jobId/comments', getJobComments);
+router.post('/jobs/:jobId/comments', auth, checkRole('student'), addComment);
 
 export default router;
