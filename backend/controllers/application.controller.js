@@ -1,4 +1,4 @@
-import { Application } from '../models/Application.controller.js';
+import { Application } from '../models/application.js';
 
 export const applyToJob = async (req, res) => {
   try {

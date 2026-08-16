@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
 
-const JWT_SECRET = 'HasinaPalaise2024';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 export const signupStudent = async (req, res) => {
   try {

@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = 'HasinaPalaise2024';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 export const auth = (req, res, next) => {
   try {
