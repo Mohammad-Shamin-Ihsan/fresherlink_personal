@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Stray root-level package files (not part of the frontend/backend workspaces)
+/package.json
+/package-lock.json
+
+# Environment variables
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
